@@ -7,6 +7,9 @@ on:
 jobs:
   changelog:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
 
     steps:
       - uses: actions/checkout@v7
@@ -15,7 +18,7 @@ jobs:
         id: changelog
         uses: TriPSs/conventional-changelog-action@v6
         with:
-          github-token: ${{ secrets.PA_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           version-file: 'package.json, package-lock.json'
           output-file: "false"
           create-summary: 'true'
@@ -24,7 +27,18 @@ jobs:
         if: steps.changelog.outputs.skipped == 'false'
         uses: ncipollo/release-action@v1
         with:
-          token: ${{ secrets.PA_TOKEN }}
-          tag	: ${{ steps.changelog.outputs.tag }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag: ${{ steps.changelog.outputs.tag }}
           name: ${{ steps.changelog.outputs.tag }}
           body: ${{ steps.changelog.outputs.clean_changelog }}
+
+      # A release made with GITHUB_TOKEN does not trigger 'release: published' workflows,
+      # so start the publish workflows directly on the new tag.
+      - name: Publish the release
+        if: steps.changelog.outputs.skipped == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.changelog.outputs.tag }}
+        run: |
+          gh workflow run publish-dockerhub.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+          gh workflow run publish-ghcr.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG"
