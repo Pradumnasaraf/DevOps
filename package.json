@@ -34,7 +34,8 @@
     "nanoid": "3.3.18",
     "qs": "6.16.1",
     "uuid": "^11.1.1",
-    "tinypool": "2.1.2"
+    "tinypool": "2.1.2",
+    "websocket-driver": "^0.8.2"
   },
   "browserslist": {
     "production": [
