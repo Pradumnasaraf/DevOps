@@ -3,7 +3,13 @@ updates:
   - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: ['minor', 'patch']
     open-pull-requests-limit: 10
     labels:
       - 'dependencies'
@@ -14,7 +20,13 @@ updates:
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-patch:
+        applies-to: version-updates
+        update-types: ['minor', 'patch']
     labels:
       - 'dependencies'
     commit-message:
@@ -24,7 +36,13 @@ updates:
   - package-ecosystem: 'docker'
     directory: '/'
     schedule:
-      interval: 'weekly'
+      interval: 'monthly'
+    cooldown:
+      default-days: 7
+    groups:
+      docker-minor-patch:
+        applies-to: version-updates
+        update-types: ['minor', 'patch']
     labels:
       - 'dependencies'
     commit-message:
